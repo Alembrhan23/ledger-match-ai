@@ -85,6 +85,9 @@ export async function POST(req: NextRequest) {
     }
 
     console.log('[✅] Tax return inserted:', insertData.id);
+    // console.log('[🧾] salesData:', JSON.stringify(salesReport.parsed_data, null, 2));
+// console.log('[🏦] bankData:', JSON.stringify(bankStatement.parsed_data, null, 2));
+
 
     return NextResponse.json({ message: '✅ Tax return generated', url: filePath }, { status: 200 });
 
