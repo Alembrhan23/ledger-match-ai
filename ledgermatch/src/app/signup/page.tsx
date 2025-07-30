@@ -5,27 +5,59 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase-client';
 
 export default function RegisterPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [form, setForm] = useState({
+    email: '',
+    password: '',
+    full_name: '',
+    company_name: '',
+    role: '',
+  });
+
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
   const handleRegister = async () => {
     setIsLoading(true);
     setErrorMsg('');
     setSuccessMsg('');
 
-    const { error } = await supabase.auth.signUp({ email, password });
+    const { data: signupData, error: signupError } = await supabase.auth.signUp({
+      email: form.email,
+      password: form.password,
+    });
 
-    if (error) {
-      setErrorMsg(error.message || 'Registration failed');
-    } else {
-      setSuccessMsg('✅ Registered! Please check your email to confirm your account.');
-      setTimeout(() => router.push('/login'), 4000);
+    if (signupError || !signupData.user) {
+      setErrorMsg(signupError?.message || 'Registration failed');
+      setIsLoading(false);
+      return;
     }
 
+    const userId = signupData.user.id;
+
+    // Insert profile
+    const { error: profileError } = await supabase.from('profiles').insert([
+      {
+        id: userId,
+        full_name: form.full_name,
+        company_name: form.company_name,
+        role: form.role,
+      },
+    ]);
+
+    if (profileError) {
+      setErrorMsg(profileError.message);
+      setIsLoading(false);
+      return;
+    }
+
+    setSuccessMsg('✅ Registered! Please check your email to confirm your account.');
+    setTimeout(() => router.push('/login'), 4000);
     setIsLoading(false);
   };
 
@@ -36,8 +68,7 @@ export default function RegisterPage() {
         <div className="hidden lg:flex w-1/2 bg-blue-800 text-white flex-col justify-center items-center px-12 py-20">
           <h1 className="text-5xl font-extrabold mb-4 tracking-tight">LedgerMatch.ai</h1>
           <p className="text-xl text-blue-100 leading-relaxed text-center">
-            Onboard your business.  
-            <br /> Upload. Match. Reconcile.
+            Onboard your business.<br /> Upload. Match. Reconcile.
           </p>
         </div>
 
@@ -58,27 +89,21 @@ export default function RegisterPage() {
           )}
 
           <div className="space-y-6">
-            <div>
-              <label className="block text-lg font-medium text-gray-700 mb-2">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-5 py-4 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 text-gray-900 bg-white"
-                placeholder="you@example.com"
-              />
-            </div>
-
-            <div>
-              <label className="block text-lg font-medium text-gray-700 mb-2">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-5 py-4 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 text-gray-900 bg-white"
-                placeholder="Create a strong password"
-              />
-            </div>
+            {['email', 'password', 'full_name', 'company_name', 'role'].map((field) => (
+              <div key={field}>
+                <label className="block text-lg font-medium text-gray-700 mb-2 capitalize">
+                  {field.replace('_', ' ')}
+                </label>
+                <input
+                  type={field === 'password' ? 'password' : 'text'}
+                  name={field}
+                  value={(form as any)[field]}
+                  onChange={handleChange}
+                  className="w-full px-5 py-4 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 text-gray-900 bg-white"
+                  placeholder={field === 'email' ? 'you@example.com' : ''}
+                />
+              </div>
+            ))}
 
             <button
               onClick={handleRegister}

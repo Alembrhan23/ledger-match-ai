@@ -1,0 +1,16 @@
+{
+  "supplierName": { "value": "MY WINE & SPIRIT SHOPPE" },
+  "supplierAddress": { "value": "2741 Welton St. Denver, CO, 80205" },
+  "supplierPhoneNumber": { "value": "3038631368" },
+  "date": { "value": "2025-07-27" },
+  "totalAmount": { "value": 52933.92 },
+  "lineItems": [
+    { "description": "Sales..", "totalAmount": 47808.86 },
+    { "description": "Tax..", "totalAmount": 3497.66 },
+    { "description": "Net Tax 2...", "totalAmount": 193.3 },
+    { "description": "Net Inflation Fee.. :", "totalAmount": 1434.1 },
+    { "description": "Net Tax 4.....", "totalAmount": 0 },
+    { "description": "Net Tax 5...", "totalAmount": 0 },
+    { "description": "Net Tax 6...", "totalAmount": 0 }
+  ]
+}

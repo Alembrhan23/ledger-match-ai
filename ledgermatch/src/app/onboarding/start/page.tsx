@@ -12,7 +12,7 @@ export default function OnboardingStart() {
           We’ll guide you through uploading your reports and generating your first tax summary.
         </p>
         <button
-          onClick={() => router.push('/onboarding/upload')}
+          onClick={() => router.push('/onboarding/business-info')}
           className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-3 rounded-lg shadow transition"
         >
           Let’s Get Started →
